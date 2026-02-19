@@ -1,0 +1,32 @@
+import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("data/day26_distributions.csv")
+
+numeric_cols = df.select_dtypes(include=np.number).columns
+
+for col in numeric_cols:
+    plt.figure()
+    sns.histplot(df[col], kde=True)
+    plt.title(col)
+    plt.show()
+
+summary = pd.DataFrame({
+    "mean": df[numeric_cols].mean(),
+    "median": df[numeric_cols].median(),
+    "std": df[numeric_cols].std(),
+    "skew": df[numeric_cols].skew()
+})
+
+print(summary)
+
+skewed_feature = summary["skew"].abs().sort_values(ascending=False).index[0]
+
+df[skewed_feature + "_log"] = np.log1p(df[skewed_feature])
+
+plt.figure()
+sns.histplot(df[skewed_feature + "_log"], kde=True)
+plt.title(skewed_feature + " after log1p")
+plt.show()
